@@ -1,0 +1,419 @@
+<title>Where I Left Off</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": ["overlay"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: one calm column. A black "now" card on top (phase -> current step), then phases as expandable rows holding their steps, then loose ends. White base, black ink, lime only for what is current or done. Single light theme by design. */
+:root {
+  color-scheme: light;
+  --white: #ffffff;
+  --ink: #0d0f0b;
+  --ink-2: #5a5f55;
+  --line: #e7eae2;
+  --lime: #c6f432;
+  --lime-soft: #f1fbd2;
+  --lime-ink: #3d6600;
+  --f-head: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --r: 14px;
+}
+* { box-sizing: border-box; }
+html { background: var(--white); }
+body {
+  background:
+    radial-gradient(520px 320px at 100% -40px, rgba(198, 244, 50, 0.34), transparent 70%),
+    radial-gradient(420px 260px at -60px 85%, rgba(198, 244, 50, 0.18), transparent 70%),
+    var(--white);
+  background-attachment: fixed;
+  color: var(--ink); font: 14px/1.5 var(--f-body);
+  padding-block: 18px 28px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  min-height: 100vh;
+}
+.wrap { max-width: 600px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+button { font: inherit; color: inherit; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+/* Project tabs */
+.top { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; flex: 1; min-width: 0; }
+.tab, .ghost {
+  font: 500 13px var(--f-body); background: var(--white); border: 1px solid var(--line);
+  border-radius: 999px; padding: 5px 13px; cursor: pointer;
+}
+.tab[aria-selected="true"] { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+.ghost:hover, .tab:hover { border-color: var(--ink); }
+
+/* Now card */
+.now { background: var(--ink); color: var(--white); border-radius: var(--r); padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 12px; position: relative; overflow: hidden; }
+.now::after { content: ""; position: absolute; width: 220px; height: 220px; right: -70px; top: -90px; background: radial-gradient(circle, rgba(198,244,50,.35), transparent 65%); pointer-events: none; }
+.eyebrow { font: 500 11px var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: #a9b19c; margin: 0; }
+.now h1 { font: 700 26px/1.15 var(--f-head); margin: 0; text-wrap: balance; }
+.now h1 .pn { color: var(--lime); }
+.step { display: flex; gap: 10px; align-items: baseline; margin: 0; font-size: 15px; }
+.step b { font: 500 11px var(--f-mono); color: var(--ink); background: var(--lime); border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.bar { display: flex; gap: 4px; }
+.bar span { flex: 1; height: 6px; border-radius: 3px; background: #2a2e25; }
+.bar span.done { background: #8fae2c; }
+.bar span.current { background: var(--lime); }
+.nextline { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; border-top: 1px solid #262a22; padding-top: 10px; }
+.nextline p { margin: 0; color: #dfe4d6; white-space: pre-wrap; min-width: 0; }
+.nextline .eyebrow { margin-bottom: 2px; }
+.linkbtn { background: none; border: 0; color: var(--lime); font: 500 12px var(--f-body); cursor: pointer; padding: 2px 0; white-space: nowrap; }
+.meta { font: 500 11px var(--f-mono); color: #a9b19c; }
+
+/* Edit form */
+form.edit { display: flex; flex-direction: column; gap: 6px; }
+form.edit label { font: 500 11px var(--f-mono); color: #a9b19c; text-transform: uppercase; letter-spacing: .08em; }
+textarea, input[type=text] { font: 14px var(--f-body); color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; width: 100%; min-width: 0; }
+textarea { resize: vertical; min-height: 56px; }
+.acts { display: flex; gap: 8px; }
+.solid { background: var(--lime); color: var(--ink); border: 0; border-radius: 999px; padding: 6px 14px; font: 600 13px var(--f-body); cursor: pointer; }
+
+/* Phases */
+.panel { background: rgba(255,255,255,.86); border: 1px solid var(--line); border-radius: var(--r); backdrop-filter: blur(6px); }
+.panel-h { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 16px 6px; }
+.panel-h h2 { font: 700 17px var(--f-head); margin: 0; }
+.hint { font: 500 11px var(--f-mono); color: var(--ink-2); }
+.phase { border-top: 1px solid var(--line); }
+.phase:first-of-type { border-top: 0; }
+.ph-row { width: 100%; display: grid; grid-template-columns: 22px 1fr auto 18px; gap: 10px; align-items: center; padding: 11px 16px; background: none; border: 0; text-align: left; cursor: pointer; }
+.ph-row:hover { background: #fafbf7; }
+.dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #c9cec2; display: grid; place-items: center; font-size: 11px; line-height: 1; }
+.phase.done .dot { background: var(--ink); border-color: var(--ink); color: var(--lime); }
+.phase.current .dot { border-color: var(--ink); background: var(--lime); box-shadow: 0 0 0 4px rgba(198,244,50,.35); }
+.ph-name { min-width: 0; }
+.ph-name .n { font: 500 12px var(--f-mono); color: var(--ink-2); margin-right: 6px; }
+.ph-name .t { font-weight: 600; }
+.phase.done .ph-name .t { color: var(--ink-2); }
+.count { font: 500 12px var(--f-mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.phase.current .count { color: var(--lime-ink); }
+.chev { width: 18px; height: 18px; transition: transform .18s; color: var(--ink-2); }
+.phase.open .chev { transform: rotate(90deg); }
+.ph-body { padding: 0 16px 14px 48px; display: flex; flex-direction: column; gap: 8px; }
+.ph-detail { color: var(--ink-2); font-size: 13px; margin: 0; }
+.ph-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { font: 500 12px var(--f-body); border: 1px solid var(--line); background: var(--white); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--ink); color: var(--lime); border-color: var(--ink); }
+ul.steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+ul.steps li { display: grid; grid-template-columns: 20px 1fr 20px; gap: 8px; align-items: start; padding: 6px 8px; border-radius: 8px; }
+ul.steps li.cur { background: var(--lime-soft); box-shadow: inset 3px 0 0 var(--lime); }
+ul.steps li.ok .txt { text-decoration: line-through; color: var(--ink-2); }
+ul.steps input[type=checkbox] { width: 16px; height: 16px; margin-top: 2px; accent-color: var(--ink); cursor: pointer; }
+.txt { min-width: 0; overflow-wrap: anywhere; cursor: pointer; }
+.del { background: none; border: 0; color: var(--ink-2); cursor: pointer; font-size: 16px; line-height: 1; padding: 0; opacity: .4; }
+.del:hover { opacity: 1; }
+form.add { display: flex; gap: 6px; }
+form.add input { padding: 5px 9px; font-size: 13px; }
+.empty { color: var(--ink-2); font-size: 13px; margin: 0; }
+
+/* Collapsibles */
+details.more { border-top: 1px solid var(--line); }
+details.more summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto 18px; gap: 10px; align-items: center; padding: 12px 16px; font-weight: 600; }
+details.more summary::-webkit-details-marker { display: none; }
+details.more[open] .chev { transform: rotate(90deg); }
+details.more .inner { padding: 0 16px 14px; display: flex; flex-direction: column; gap: 8px; }
+.idea { margin: 0; color: var(--ink); }
+ol.flow { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 13px; display: flex; flex-direction: column; gap: 2px; }
+
+.status { font-size: 13px; color: var(--ink-2); padding: 6px 2px; }
+.foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-2); padding: 2px; }
+@media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div class="tabs" id="tabs" role="tablist" aria-label="Projects"></div>
+    <button class="ghost" id="addProjectBtn" type="button">+ Project</button>
+  </div>
+  <form class="add" id="addProjectForm" hidden>
+    <input type="text" id="newProjectName" placeholder="Project name" aria-label="New project name">
+    <button class="solid" type="submit">Add</button>
+  </form>
+
+  <div class="status" id="status">Loading your tracker…</div>
+
+  <div id="main" class="wrap" hidden>
+    <section class="now" aria-labelledby="nowTitle">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px">
+        <p class="eyebrow" id="pname"></p>
+        <span class="meta" id="updated"></span>
+      </div>
+      <h1 id="nowTitle"></h1>
+      <p class="step" id="nowStep"></p>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <div class="nextline" id="nextView">
+        <div style="min-width:0"><p class="eyebrow">Next action</p><p id="next"></p></div>
+        <button class="linkbtn" id="editBtn" type="button">Edit</button>
+      </div>
+      <form class="edit" id="editForm" hidden>
+        <label for="nextIn">Next action</label>
+        <textarea id="nextIn"></textarea>
+        <label for="ideaIn">Big idea</label>
+        <textarea id="ideaIn"></textarea>
+        <div class="acts"><button class="solid" type="submit">Save</button><button class="linkbtn" type="button" id="cancelEdit">Cancel</button></div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-h"><h2>Phases</h2><span class="hint">tap to open</span></div>
+      <div id="phases"></div>
+      <p class="empty" id="phasesEmpty" style="padding:0 16px 14px" hidden>No phases yet. Ask Claude to add your plan.</p>
+
+      <details class="more" id="looseBox">
+        <summary><span>Loose ends</span><span class="count" id="looseCount"></span><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg></summary>
+        <div class="inner">
+          <ul class="steps" id="loose"></ul>
+          <form class="add" id="addLoose"><input type="text" id="looseIn" placeholder="Add a loose end" aria-label="New loose end"><button class="ghost" type="submit">Add</button></form>
+        </div>
+      </details>
+      <details class="more" id="ideaBox">
+        <summary><span>Big idea</span><span></span><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg></summary>
+        <div class="inner"><p class="idea" id="idea"></p></div>
+      </details>
+      <details class="more" id="flowBox">
+        <summary><span>How we work</span><span></span><svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg></summary>
+        <div class="inner"><ol class="flow" id="flow"></ol></div>
+      </details>
+    </section>
+  </div>
+
+  <div class="foot">
+    <span>Tell Claude “update my tracker” after each step.</span>
+    <span>
+      <button class="ghost" id="installBtn" type="button" hidden>Install as desktop app</button>
+      <button class="ghost" id="pinBtn" type="button" hidden>Keep on top</button>
+    </span>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const S = { db: null, projects: [], active: null, project: null, phases: [], items: [], unsub: [], open: {} };
+  const STATUS = ["next", "current", "done"];
+  const STATUS_LABEL = { next: "Not started", current: "Current", done: "Done" };
+  const CHEV = '<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 4l6 6-6 6"/></svg>';
+
+  function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  function status(msg) { $("status").textContent = msg; $("status").hidden = !msg; }
+  function now() { return new Date().toISOString(); }
+  function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function ago(iso) {
+    const t = Date.parse(iso || ""); if (isNaN(t)) return "";
+    const m = Math.round((Date.now() - t) / 60000);
+    if (m < 1) return "just now"; if (m < 60) return m + " min ago"; if (m < 1440) return Math.round(m / 60) + " h ago";
+    return new Date(t).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  function ref(sub, id) { return S.db.doc("projects/" + S.active + "/" + sub + "/" + id); }
+  async function touch() { try { await S.db.doc("projects/" + S.active).update({ updatedAt: now() }); } catch (e) { /* not critical */ } }
+
+  function stepsOf(phaseId) { return S.items.filter((s) => (s.data().phase || null) === phaseId); }
+  function currentPhase() {
+    return S.phases.find((p) => p.data().status === "current") || S.phases.find((p) => p.data().status !== "done") || null;
+  }
+  function firstOpenStep(phaseId) { return stepsOf(phaseId).find((s) => !s.data().done) || null; }
+
+  function loadOpen() { try { S.open = JSON.parse(store("wilo.open." + S.active) || "{}") || {}; } catch (e) { S.open = {}; } }
+  function saveOpen() { store("wilo.open." + S.active, JSON.stringify(S.open)); }
+
+  function renderTabs() {
+    const tabs = $("tabs"); tabs.replaceChildren();
+    S.projects.forEach((p) => {
+      const b = el("button", "tab", p.data().name || p.id);
+      b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(p.id === S.active));
+      b.onclick = () => selectProject(p.id);
+      tabs.append(b);
+    });
+  }
+
+  function renderNow() {
+    const p = S.project || {};
+    $("pname").textContent = p.name || S.active || "";
+    $("updated").textContent = ago(p.updatedAt);
+    $("next").textContent = p.next || "Not set yet.";
+    $("idea").textContent = p.bigIdea || "Not set yet.";
+    const flow = Array.isArray(p.workflow) ? p.workflow : [];
+    $("flow").replaceChildren(...flow.map((s) => el("li", null, String(s))));
+    $("flowBox").hidden = flow.length === 0;
+
+    const cur = currentPhase();
+    const h1 = $("nowTitle"); h1.replaceChildren();
+    if (cur) {
+      const d = cur.data();
+      h1.append(el("span", "pn", "Phase " + (d.n != null ? d.n : "") + " · "), document.createTextNode(d.title || ""));
+      const st = firstOpenStep(cur.id); const line = $("nowStep"); line.replaceChildren();
+      if (st) { const all = stepsOf(cur.id); line.append(el("b", null, "step " + (all.indexOf(st) + 1) + "/" + all.length), document.createTextNode(st.data().text || "")); }
+      else line.append(document.createTextNode(stepsOf(cur.id).length ? "All steps in this phase are done." : "No steps yet in this phase."));
+    } else {
+      h1.textContent = S.phases.length ? "All phases done" : "No plan yet";
+      $("nowStep").textContent = "";
+    }
+    const bar = $("bar"); bar.replaceChildren(...S.phases.map((ph) => el("span", ph.data().status === "done" ? "done" : ph.data().status === "current" ? "current" : "")));
+  }
+
+  function stepRow(snap, isCur) {
+    const it = snap.data();
+    const li = el("li", (it.done ? "ok" : "") + (isCur ? " cur" : ""));
+    const cb = el("input"); cb.type = "checkbox"; cb.checked = !!it.done; cb.id = "cb-" + snap.id;
+    cb.onchange = async () => {
+      cb.disabled = true;
+      try { await ref("items", snap.id).update({ done: cb.checked }); await touch(); }
+      catch (e) { cb.checked = !cb.checked; status("Couldn't save that change. Try again."); }
+      cb.disabled = false;
+    };
+    const lab = el("label", "txt", it.text || ""); lab.htmlFor = cb.id;
+    const del = el("button", "del", "×"); del.type = "button"; del.setAttribute("aria-label", "Remove " + (it.text || "item"));
+    del.onclick = async () => { try { await ref("items", snap.id).delete(); } catch (e) { status("Couldn't remove it. Try again."); } };
+    li.append(cb, lab, del);
+    return li;
+  }
+
+  function addForm(phaseId, placeholder) {
+    const f = el("form", "add"); const inp = el("input"); inp.type = "text"; inp.placeholder = placeholder; inp.setAttribute("aria-label", placeholder);
+    const b = el("button", "ghost", "Add"); b.type = "submit"; f.append(inp, b);
+    f.onsubmit = async (e) => {
+      e.preventDefault(); const text = inp.value.trim(); if (!text) return; inp.value = "";
+      try { await S.db.collection("projects/" + S.active + "/items").add({ text, done: false, phase: phaseId, order: Date.now(), createdAt: now() }); await touch(); }
+      catch (err) { inp.value = text; status("Couldn't add it. Try again."); }
+    };
+    return f;
+  }
+
+  function renderPhases() {
+    const box = $("phases"); box.replaceChildren();
+    const cur = currentPhase();
+    S.phases.forEach((snap) => {
+      const ph = snap.data(); const st = STATUS.includes(ph.status) ? ph.status : "next";
+      const steps = stepsOf(snap.id); const doneN = steps.filter((s) => s.data().done).length;
+      const isOpen = S.open[snap.id] != null ? S.open[snap.id] : (cur && cur.id === snap.id);
+      const wrap = el("div", "phase " + st + (isOpen ? " open" : ""));
+
+      const row = el("button", "ph-row"); row.type = "button"; row.setAttribute("aria-expanded", String(isOpen));
+      const dot = el("span", "dot", st === "done" ? "✓" : ""); dot.setAttribute("aria-hidden", "true");
+      const name = el("span", "ph-name"); name.append(el("span", "n", "P" + (ph.n != null ? ph.n : "")), el("span", "t", ph.title || ""));
+      const count = el("span", "count", steps.length ? doneN + "/" + steps.length : STATUS_LABEL[st]);
+      row.append(dot, name, count); row.insertAdjacentHTML("beforeend", CHEV);
+      row.onclick = () => { S.open[snap.id] = !isOpen; saveOpen(); renderPhases(); };
+      wrap.append(row);
+
+      if (isOpen) {
+        const body = el("div", "ph-body");
+        if (ph.detail) body.append(el("p", "ph-detail", ph.detail));
+        const ul = el("ul", "steps"); const firstOpen = firstOpenStep(snap.id);
+        steps.forEach((s) => ul.append(stepRow(s, st === "current" && firstOpen && s.id === firstOpen.id)));
+        if (steps.length) body.append(ul); else body.append(el("p", "empty", "No steps yet."));
+        body.append(addForm(snap.id, "Add a step"));
+        const tools = el("div", "ph-tools");
+        STATUS.forEach((v) => {
+          const c = el("button", "chip", STATUS_LABEL[v]); c.type = "button"; c.setAttribute("aria-pressed", String(v === st));
+          c.onclick = async () => { if (v === st) return; try { await ref("phases", snap.id).update({ status: v }); await touch(); } catch (e) { status("Couldn't save that change. Try again."); } };
+          tools.append(c);
+        });
+        body.append(tools);
+        wrap.append(body);
+      }
+      box.append(wrap);
+    });
+    $("phasesEmpty").hidden = S.phases.length > 0;
+
+    const loose = stepsOf(null); const lul = $("loose"); lul.replaceChildren(...loose.map((s) => stepRow(s, false)));
+    if (!loose.length) lul.append(el("li", "empty", "Nothing here."));
+    $("looseCount").textContent = loose.filter((s) => !s.data().done).length + " open";
+  }
+
+  function renderAll() { renderNow(); renderPhases(); }
+
+  function selectProject(id) {
+    if (id === S.active && S.unsub.length) return;
+    S.unsub.forEach((u) => u()); S.unsub = [];
+    S.active = id; store("wilo.active", id); loadOpen();
+    renderTabs(); $("main").hidden = false;
+    S.project = null; S.phases = []; S.items = []; renderAll();
+    const base = "projects/" + id;
+    S.unsub.push(S.db.doc(base).onSnapshot((d) => { S.project = d.exists ? d.data() : null; renderNow(); }, () => {}));
+    S.unsub.push(S.db.collection(base + "/phases").orderBy("n").onSnapshot((q) => { S.phases = q.docs; renderAll(); }, () => {}));
+    S.unsub.push(S.db.collection(base + "/items").orderBy("order").onSnapshot((q) => { S.items = q.docs; renderAll(); }, () => {}));
+  }
+
+  $("addLoose").onsubmit = async (e) => {
+    e.preventDefault(); const text = $("looseIn").value.trim(); if (!text || !S.active) return; $("looseIn").value = "";
+    try { await S.db.collection("projects/" + S.active + "/items").add({ text, done: false, phase: null, order: Date.now(), createdAt: now() }); await touch(); }
+    catch (err) { $("looseIn").value = text; status("Couldn't add it. Try again."); }
+  };
+
+  $("editBtn").onclick = () => {
+    const p = S.project || {}; $("nextIn").value = p.next || ""; $("ideaIn").value = p.bigIdea || "";
+    $("nextView").hidden = true; $("editForm").hidden = false; $("nextIn").focus();
+  };
+  $("cancelEdit").onclick = () => { $("nextView").hidden = false; $("editForm").hidden = true; };
+  $("editForm").onsubmit = async (e) => {
+    e.preventDefault();
+    try { await S.db.doc("projects/" + S.active).update({ next: $("nextIn").value.trim(), bigIdea: $("ideaIn").value.trim(), updatedAt: now() }); $("cancelEdit").onclick(); }
+    catch (err) { status("Couldn't save. Try again."); }
+  };
+
+  $("addProjectBtn").onclick = () => { $("addProjectForm").hidden = !$("addProjectForm").hidden; if (!$("addProjectForm").hidden) $("newProjectName").focus(); };
+  $("addProjectForm").onsubmit = async (e) => {
+    e.preventDefault(); const name = $("newProjectName").value.trim(); if (!name) return;
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60) || ("p-" + Date.now());
+    try {
+      await S.db.doc("projects/" + id).set({ name, next: "", bigIdea: "", workflow: [], order: Date.now(), updatedAt: now() });
+      $("newProjectName").value = ""; $("addProjectForm").hidden = true; selectProject(id);
+    } catch (err) { status("Couldn't add the project. Try again."); }
+  };
+
+  async function startDb() {
+    if (!window.claude || !window.claude.use) { status("Open this page in Claude to load your tracker."); return; }
+    const db = await window.claude.use("db");
+    if (!db) { status("Your tracker can't load here. Open it in Claude while signed in."); return; }
+    S.db = db; let loaded = false;
+    const timer = setTimeout(() => { if (!loaded) status("Can't reach your tracker yet. It will appear when the connection is back."); }, 10000);
+    db.collection("projects").orderBy("order").onSnapshot((q) => {
+      if (!q.metadata.fromCache) { loaded = true; clearTimeout(timer); }
+      S.projects = q.docs;
+      if (!q.docs.length) { if (loaded) status("No projects yet. Tap “+ Project”, or ask Claude to set one up."); $("main").hidden = true; renderTabs(); return; }
+      status("");
+      const saved = store("wilo.active");
+      const want = q.docs.some((d) => d.id === S.active) ? S.active : (q.docs.some((d) => d.id === saved) ? saved : q.docs[0].id);
+      if (want !== S.active) selectProject(want); else renderTabs();
+    }, () => { clearTimeout(timer); status("Your tracker couldn't load. Reopen the page to try again."); });
+  }
+
+  function drawIcon() {
+    const c = document.createElement("canvas"); c.width = c.height = 256; const g = c.getContext("2d");
+    g.fillStyle = "#0d0f0b"; g.beginPath(); g.roundRect ? g.roundRect(16, 16, 224, 224, 48) : g.rect(16, 16, 224, 224); g.fill();
+    const grd = g.createRadialGradient(200, 50, 10, 200, 50, 170); grd.addColorStop(0, "rgba(198,244,50,.55)"); grd.addColorStop(1, "rgba(198,244,50,0)");
+    g.fillStyle = grd; g.fillRect(16, 16, 224, 224);
+    g.strokeStyle = "#c6f432"; g.lineWidth = 24; g.lineCap = "round"; g.lineJoin = "round";
+    g.beginPath(); g.moveTo(72, 134); g.lineTo(112, 172); g.lineTo(186, 88); g.stroke();
+    return c.toDataURL("image/png");
+  }
+  async function startDesktop() {
+    if (!window.claude || !window.claude.use) return;
+    const desktop = await window.claude.use("desktop");
+    if (!desktop) return;
+    if (desktop.window) {
+      desktop.app.dock.setIcon(drawIcon()).catch(() => {});
+      const pinBtn = $("pinBtn"); let pinned = store("wilo.pinned") === "1";
+      const label = () => { pinBtn.textContent = pinned ? "Stop keeping on top" : "Keep on top"; };
+      label(); pinBtn.hidden = false;
+      try { const s = await desktop.permissions.state(); if (pinned && s && s.overlay === "granted") await desktop.window.setOptions({ alwaysOnTop: true }); } catch (e) { /* normal window */ }
+      pinBtn.onclick = async () => {
+        const want = !pinned;
+        try { store("wilo.pinned", want ? "1" : "0"); pinned = want; label(); await desktop.window.setOptions({ alwaysOnTop: want }); }
+        catch (e) { pinned = !want; store("wilo.pinned", pinned ? "1" : "0"); label(); status("Keep on top isn't available here."); }
+      };
+      return;
+    }
+    try { if ((await desktop.install.state()) === "available") { const b = $("installBtn"); b.hidden = false; b.onclick = () => desktop.install.request().catch(() => {}); } } catch (e) { /* no install here */ }
+  }
+
+  startDb();
+  startDesktop();
+})();
+</script>
